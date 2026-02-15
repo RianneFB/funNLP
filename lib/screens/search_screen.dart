@@ -11,10 +11,40 @@ class SearchScreen extends StatefulWidget{
 }
 
 class _SearchScreenState extends State<SearchScreen> {
+  List<Movie> results = [];
+  bool isLoading = false;
+
+  void _search(String query) async {
+    if (query.isEmpty) return;
+    setState(() => isLoading = true);
+    results = await ApiService.searchMulti(query);
+    setState(() => isLoading = false);
+  }
+
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
-    return Placeholder();
+    return Scaffold(
+      appBar: AppBar(title: const Text('Search')),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: TextField(
+              decoration: const InputDecoration(
+                hintText: 'Search movies and shows...',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.search),
+              ),
+              onChanged: _search,
+            ),
+          ),
+          Expanded(
+            child: isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : MovieGrid(movies: results),
+          )
+        ]
+      )
+    );
   }
-  
 }
